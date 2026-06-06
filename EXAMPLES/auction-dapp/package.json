@@ -1,0 +1,15 @@
+{
+  "name": "auction-dapp",
+  "version": "1.0.0",
+  "description": "Fhenix confidential auction example",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@fhenixprotocol/cofhe-hardhat-plugin": "^0.1.2",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.22.0",
+    "typescript": "^5.0.0"
+  }
+}

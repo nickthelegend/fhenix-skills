@@ -20,3 +20,11 @@ cd EXAMPLES/fherc20-dapp
 pnpm install
 pnpm test
 ```
+
+## 3. Confidential Sealed-Bid Auction
+Demonstrates FHE.max, FHE.gt, FHE.select, and the public reveal workflow.
+```bash
+cd EXAMPLES/auction-dapp
+pnpm install
+pnpm test
+```
