@@ -1,0 +1,32 @@
+{
+  "name": "@nickthelegend/fhenix-skills",
+  "version": "0.1.2",
+  "description": "The ultimate Fhenix CoFHE skills collection (27 skills) for building fully encrypted Ethereum DApps. Perfect for AI agents and developers.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nickthelegend/fhenix-skills"
+  },
+  "keywords": [
+    "fhenix",
+    "cofhe",
+    "fhe",
+    "confidential",
+    "solidity",
+    "ethereum",
+    "skills",
+    "ai-agents"
+  ],
+  "author": "nickthelegend",
+  "license": "MIT",
+  "files": [
+    "skills",
+    "EXAMPLES",
+    "references",
+    "CHEATSHEET.md",
+    "README.md",
+    "index.js",
+    "index.d.ts"
+  ]
+}

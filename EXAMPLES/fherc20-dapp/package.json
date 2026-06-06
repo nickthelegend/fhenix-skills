@@ -1,0 +1,16 @@
+{
+  "name": "fherc20-dapp",
+  "version": "1.0.0",
+  "description": "Fhenix FHERC20 example",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@fhenixprotocol/cofhe-hardhat-plugin": "^0.1.2",
+    "@fhenixprotocol/confidential-contracts": "^0.1.2",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.22.0",
+    "typescript": "^5.0.0"
+  }
+}
