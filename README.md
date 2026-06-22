@@ -13,6 +13,12 @@ npx skills add nickthelegend/fhenix-skills
 
 ---
 
+## 📚 Full Documentation Reference
+
+- **[fhenix-docs](skills/fhenix-docs/SKILL.md)**: A complete offline mirror of the official Fhenix CoFHE developer documentation (108 `.mdx` pages). Every skill below links into this folder, so an AI agent always has the authoritative source text for any API, concept, or flow. Start at [`skills/fhenix-docs/SKILL.md`](skills/fhenix-docs/SKILL.md) for the full navigation map.
+
+---
+
 ## 🏛️ Comprehensive Skills Directory (30 Total)
 
 ### 🏗️ Foundation & Setup (11 Skills)

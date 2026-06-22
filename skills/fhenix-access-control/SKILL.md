@@ -1,30 +1,65 @@
 ---
 name: fhenix-access-control
-description: Production-grade v0.1.2 elite guide to Fhenix FHE Access Control Lists (ACL).
+description: The CoFHE ACL — why every ciphertext handle is permissioned, the six allow* grants (allowThis/allowSender/allow/allowTransient/allowPublic) plus isAllowed/isPubliclyAllowed, default transaction-scoped access, the ACLNotAllowed revert, and how ACL gates decryption.
 category: Core FHE Ops
 difficulty: Advanced
 version: "0.1.2"
 ---
 
-# Fhenix FHE Access Control
+# Fhenix FHE Access Control (ACL)
 
-## Overview
-This skill covers how to manage access permissions on ciphertext handles using Fhenix's built-in access control list (ACL) methods.
-
-## Granting Access
-By default, newly created handles are only accessible to the contract that created them during the current transaction. Access must be explicitly granted for persistent storage or user retrieval:
-1. **`FHE.allowThis(handle)`**: Persistent access for the calling contract (necessary for updated state variables).
-2. **`FHE.allowSender(handle)`**: Persistent access for `msg.sender`.
-3. **`FHE.allow(handle, userAddress)`**: Persistent access for a specific address.
-4. **`FHE.allowTransient(handle, targetAddress)`**: Temporary access for another contract during the current transaction only.
-5. **`FHE.allowPublic(handle)`**: Enables anyone to request off-chain decryption.
-
-## Implementation Example
+## Why it exists
+Every FHE operation verifies the caller has explicit permission for **all** input ciphertext handles. Without this, anyone could observe a handle and reuse/decrypt it. Each chain has a deployed `ACL.sol` tracking ownership:
 ```solidity
-euint32 newBalance = FHE.add(_balances[msg.sender], amount);
-FHE.allowThis(newBalance); // Contract can access in future transactions
-FHE.allow(newBalance, msg.sender); // User can read their balance off-chain
+mapping(uint128 handle => mapping(address account => bool)) persistedAllowedPairs;
+```
+Operating on a handle you lack permission for reverts with **`ACLNotAllowed`**:
+```solidity
+FHE.add(notAllowedCt, allowedCt); // reverts ACLNotAllowed
 ```
 
+## Default access
+A newly created handle is accessible to the contract that created it **only for the current transaction**. Any access beyond that (future txs, other addresses, decryption) must be **explicitly granted**.
+
+## The six grants
+| Function | Grants access to | Lifetime |
+| --- | --- | --- |
+| `FHE.allowThis(ct)` | this contract (`address(this)`) | persistent |
+| `FHE.allowSender(ct)` | `msg.sender` | persistent |
+| `FHE.allow(ct, addr)` | a specific address | persistent |
+| `FHE.allowTransient(ct, addr)` | a specific address | this tx only (cross-contract calls) |
+| `FHE.allowPublic(ct)` | anyone (eligible for public decryption) | persistent |
+
+Checks: `FHE.isAllowed(ct, addr) → bool`, `FHE.isPubliclyAllowed(ct) → bool`. Works on all encrypted types.
+
+## The golden rule
+**Call `FHE.allowThis()` after modifying any encrypted state variable** — otherwise the contract can't use it in a later transaction (the #1 source of FHE bugs). Grant `FHE.allow(ct, user)` so a user can query/decrypt their own value.
+
+```solidity
+function transfer(address to, InEuint32 memory inAmount) public {
+    euint32 amount = FHE.asEuint32(inAmount);
+    euint32 newFrom = FHE.sub(_balances[msg.sender], amount);
+    euint32 newTo   = FHE.add(_balances[to], amount);
+    FHE.allowThis(newFrom); FHE.allowThis(newTo);   // contract retains access
+    FHE.allow(newFrom, msg.sender); FHE.allow(newTo, to); // users can read their balances
+    _balances[msg.sender] = newFrom; _balances[to] = newTo;
+}
+```
+
+## ACL governs decryption
+- `allowPublic(ct)` → anyone may `decryptForTx(...).withoutPermit()` (e.g. unshield/auction reveal). It does **not** reveal immediately — the value only becomes public when someone submits plaintext+signature via `publishDecryptResult`/`verifyDecryptResult`.
+- `allow`/`allowSender` → only that address may request decryption, and must supply a `.withPermit(...)`.
+- No grant → decryption requests are denied.
+
+## Best practices
+- **Least privilege** — avoid `allowPublic` unless the value is truly meant to be public.
+- **Transient for cross-contract** — prefer `allowTransient` over permanent grants when calling another contract within a tx.
+- Grant access **immediately** after creating/modifying a ciphertext.
+
+## Source docs
+- [`fhe-library/core-concepts/access-control.mdx`](../fhenix-docs/fhe-library/core-concepts/access-control.mdx)
+- [`fhe-library/reference/fhe-sol/access-control.mdx`](../fhenix-docs/fhe-library/reference/fhe-sol/access-control.mdx)
+- [`tutorials/acl-usage-examples.mdx`](../fhenix-docs/tutorials/acl-usage-examples.mdx) · [`deep-dive/cofhe-components/acl.mdx`](../fhenix-docs/deep-dive/cofhe-components/acl.mdx)
+
 ## AI Agent Prompt
-> "Act as a Fhenix Smart Contract Architect. Implement a secure access control scheme on a state-modifying function, ensuring the contract retains access and the caller can query the resulting handle."
+> "Audit this contract for missing `FHE.allowThis`/`FHE.allow` after encrypted state updates, flag any over-broad `allowPublic`, and recommend `allowTransient` where a handle is passed to another contract within the same transaction."

@@ -1,5 +1,6 @@
 module.exports = {
   skills: [
+    "fhenix-docs",
     "fhenix-introduction",
     "fhenix-cofhe-architecture",
     "fhenix-client-sdk-setup",
